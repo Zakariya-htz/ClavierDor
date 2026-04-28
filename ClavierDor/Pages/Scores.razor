@@ -1,0 +1,62 @@
+@page "/scores"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode @(new InteractiveServerRenderMode())
+@using ClavierDor.DTOs
+@using ClavierDor.Services
+@inject GameService GameSvc
+
+<PageTitle>Classement — Clavier d'Or</PageTitle>
+
+<h2 class="text-warning fw-bold mb-4">🏆 Classement Global</h2>
+
+@if (_entries == null)
+{
+    <div class="text-center text-muted">
+        <div class="spinner-border text-warning"></div>
+        <p>Chargement...</p>
+    </div>
+}
+else if (!_entries.Any())
+{
+    <div class="alert alert-secondary">Aucun score enregistré pour l'instant.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Joueur</th>
+                    <th>Meilleur score</th>
+                    <th>Parties jouées</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{int rank = 1;}
+                @foreach (var e in _entries)
+                {
+                    <tr>
+                        <td>
+                            @if (rank == 1) { <span>🥇</span> }
+                            else if (rank == 2) { <span>🥈</span> }
+                            else if (rank == 3) { <span>🥉</span> }
+                            else { <span>@rank</span> }
+                        </td>
+                        <td class="fw-bold">@e.PlayerName</td>
+                        <td class="text-warning fw-bold">@e.BestScore pts</td>
+                        <td>@e.GamesPlayed</td>
+                    </tr>
+                    rank++;
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    List<LeaderboardEntry>? _entries;
+
+    protected override async Task OnInitializedAsync()
+        => _entries = await GameSvc.GetLeaderboardAsync();
+}

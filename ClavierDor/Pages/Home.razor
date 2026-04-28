@@ -1,0 +1,47 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode @(new InteractiveServerRenderMode())
+<PageTitle>Clavier d'Or</PageTitle>
+
+<div class="hero text-center py-5">
+    <h1 class="display-3 fw-bold text-warning">🎹 Clavier d'Or</h1>
+    <p class="lead text-light">Le quiz ultime pour les développeurs passionnés</p>
+    <p class="text-muted">Réponds correctement, monte en niveau et décroche le légendaire Clavier d'Or !</p>
+    <a href="game" class="btn btn-warning btn-lg mt-3 fw-bold px-5">
+        ▶ Commencer l'aventure
+    </a>
+</div>
+
+<div class="row mt-5 g-4 text-center">
+    <div class="col-md-4">
+        <div class="card border-0 shadow bg-dark text-white h-100">
+            <div class="card-body">
+                <div style="font-size:3rem">💻</div>
+                <h5 class="card-title">Développeur Front</h5>
+                <p class="card-text text-muted">Joker : changer de question</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow bg-dark text-white h-100">
+            <div class="card-body">
+                <div style="font-size:3rem">⚙️</div>
+                <h5 class="card-title">Développeur Back</h5>
+                <p class="card-text text-muted">Joker : rattrapage automatique</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow bg-dark text-white h-100">
+            <div class="card-body">
+                <div style="font-size:3rem">📱</div>
+                <h5 class="card-title">Développeur Mobile</h5>
+                <p class="card-text text-muted">Joker : voir un indice</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 1rem; }
+</style>

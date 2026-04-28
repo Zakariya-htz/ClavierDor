@@ -1,0 +1,147 @@
+@page "/history"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode @(new InteractiveServerRenderMode())
+@using ClavierDor.Models
+@using ClavierDor.Services
+@using ClavierDor.Data
+@using Microsoft.EntityFrameworkCore
+@inject GameService GameSvc
+@inject AppDbContext Db
+
+<PageTitle>Historique — Clavier d'Or</PageTitle>
+
+<h2 style="color:#ffc107; font-weight:bold; margin-bottom:1.5rem;">📜 Historique des parties</h2>
+
+<div style="display:flex; gap:0.5rem; margin-bottom:2rem; max-width:400px;">
+    <input style="flex:1; padding:0.5rem; background:#1a1a2e; color:white; 
+                  border:1px solid #444; border-radius:0.4rem; font-size:1rem;"
+           @bind="_search"
+           @bind:event="oninput"
+           placeholder="Rechercher par nom de joueur..." />
+    <button style="padding:0.5rem 1.2rem; background:#ffc107; color:#000; 
+                   border:none; border-radius:0.4rem; font-weight:bold; cursor:pointer;"
+            @onclick="Search">
+        Voir
+    </button>
+</div>
+
+@if (_players != null && _players.Any() && _sessions == null)
+{
+    <div style="margin-bottom:1.5rem;">
+        <p style="color:#aaa; margin-bottom:0.8rem;">Plusieurs joueurs trouvés, choisissez :</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            @foreach (var p in _players)
+            {
+                var player = p;
+                <button style="padding:0.5rem 1rem; background:#1a1a2e; color:white; 
+                               border:1px solid #ffc107; border-radius:0.4rem; cursor:pointer;"
+                        @onclick="@(() => LoadHistory(player.Id))">
+                    👤 @player.Name
+                </button>
+            }
+        </div>
+    </div>
+}
+
+@if (_notFound)
+{
+    <div style="color:#ff8080;">Aucun joueur trouvé avec ce nom.</div>
+}
+
+@if (_sessions != null)
+{
+    @if (!_sessions.Any())
+    {
+        <div style="color:#aaa;">Aucune partie trouvée pour ce joueur.</div>
+    }
+    else
+    {
+        <p style="color:#aaa; margin-bottom:1rem;">
+            @_currentPlayerName — @_sessions.Count partie(s) jouée(s)
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:1rem;">
+            @foreach (var s in _sessions)
+            {
+                <div style="background:#1a1a2e; border-radius:0.8rem; padding:1.2rem; 
+                            border:1px solid #333;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+                        <span style="background:@(s.Status == GameStatus.Completed ? "#1a3a1a" : "#2a2a00"); 
+                                     color:@(s.Status == GameStatus.Completed ? "#80ff80" : "#ffc107");
+                                     padding:0.2rem 0.6rem; border-radius:1rem; font-size:0.8rem;">
+                            @(s.Status == GameStatus.Completed ? "✅ Terminé" : 
+                              s.Status == GameStatus.InProgress ? "⏳ En cours" : "❌ Abandonné")
+                        </span>
+                        <span style="background:#2a2000; color:#ffc107; 
+                                     padding:0.2rem 0.6rem; border-radius:1rem; font-size:0.9rem; font-weight:bold;">
+                            @s.Score pts
+                        </span>
+                    </div>
+                    <p style="margin:0.3rem 0; color:#ddd;">
+                        Niveau atteint : <strong>@s.Level</strong>
+                    </p>
+                    <p style="margin:0.3rem 0; color:#ddd;">
+                        Étape : <strong>@StageLabel(s.Stage)</strong>
+                    </p>
+                    <p style="margin:0.3rem 0; color:#888; font-size:0.85rem;">
+                        @s.StartedAt.ToString("dd/MM/yyyy HH:mm")
+                    </p>
+
+                    @if (s.Status == GameStatus.Completed)
+                    {
+                        <a href="api/score/export/@s.Id" target="_blank"
+                           style="display:block; margin-top:0.8rem; padding:0.5rem; 
+                                  text-align:center; border:1px solid #ffc107; color:#ffc107; 
+                                  border-radius:0.4rem; text-decoration:none; font-size:0.9rem;">
+                            📄 Exporter PDF
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    string _search = "";
+    List<Player>? _players;
+    List<GameSession>? _sessions;
+    string _currentPlayerName = "";
+    bool _notFound = false;
+
+    async Task Search()
+    {
+        _sessions = null;
+        _notFound = false;
+
+        if (string.IsNullOrWhiteSpace(_search)) return;
+
+        _players = await Db.Players
+            .Where(p => p.Name.ToLower().Contains(_search.ToLower()))
+            .ToListAsync();
+
+        if (!_players.Any())
+        {
+            _notFound = true;
+            return;
+        }
+
+        // Si un seul joueur trouvé, charger directement
+        if (_players.Count == 1)
+            await LoadHistory(_players[0].Id);
+    }
+
+    async Task LoadHistory(int playerId)
+    {
+        var player = _players?.FirstOrDefault(p => p.Id == playerId);
+        _currentPlayerName = player?.Name ?? "";
+        _sessions = await GameSvc.GetHistoryAsync(playerId);
+        _players = null;
+    }
+
+    string StageLabel(GameStage stage) => stage switch
+    {
+        GameStage.Boss => "⚔️ Boss",
+        GameStage.GoldenKeyboard => "🏆 Clavier d'Or",
+        _ => "🎮 Normal"
+    };
+}

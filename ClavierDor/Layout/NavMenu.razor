@@ -1,0 +1,32 @@
+<div class="top-row ps-3 navbar" style="background:#0d1b2a;">
+    <a class="navbar-brand fw-bold text-warning" href="">🎹 Clavier d'Or</a>
+</div>
+
+<div style="background:#0d1b2a; height:calc(100vh - 3.5rem); padding:1rem;">
+    <nav style="display:flex; flex-direction:column; gap:0.5rem;">
+        <NavLink href="" Match="NavLinkMatch.All" 
+                 style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:0.4rem;"
+                 ActiveClass="active-nav">
+            🏠 Accueil
+        </NavLink>
+        <NavLink href="game"
+                 style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:0.4rem;"
+                 ActiveClass="active-nav">
+            🎮 Jouer
+        </NavLink>
+        <NavLink href="scores"
+                 style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:0.4rem;"
+                 ActiveClass="active-nav">
+            🏆 Classement
+        </NavLink>
+        <NavLink href="history"
+                 style="color:white; text-decoration:none; padding:0.5rem 1rem; border-radius:0.4rem;"
+                 ActiveClass="active-nav">
+            📜 Historique
+        </NavLink>
+    </nav>
+</div>
+
+<style>
+    .active-nav { background: rgba(255,193,7,0.2); color: #ffc107 !important; }
+</style>
